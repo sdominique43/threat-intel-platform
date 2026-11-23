@@ -45,7 +45,8 @@ for app in attack-surface-api cve-intel-api vulnerability-management platform-sh
   "$dir/.venv/bin/pip" install -q -r "$dir/requirements.txt"
 done
 
-chmod +x start.sh
+chmod +x start.sh stop.sh
 echo ""
 echo "Setup done. Start everything with: ./start.sh"
-echo "Dashboard: http://127.0.0.1:8002/brief"
+echo "Stop everything with: bash stop.sh"
+echo "Front door: http://127.0.0.1:8000/"

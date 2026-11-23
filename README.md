@@ -58,7 +58,8 @@ Open **http://127.0.0.1:8000/** — one address for all three tools.
 It opens on the daily threat brief; the sidebar tabs switch between
 Threat Hunter, CVE Lookup, Vuln Queue, and Attack Surface. The first
 load takes ~30 seconds while the caches warm up; after that it is
-instant. Ctrl-C stops all four services.
+instant. Ctrl-C stops all four services, or run `bash stop.sh`
+(which also works when the start terminal is already closed).
 
 Each app also runs on its own: `cd apps/<name>` then
 `uvicorn main:app --port <port>` (8000 shell / 8001 / 8002 / 8003).
