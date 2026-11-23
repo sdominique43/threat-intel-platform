@@ -1,7 +1,8 @@
 # Threat Intel Platform
 
 Three apps that run as one pipeline: find what's exposed, watch
-what's dangerous about it, and work it to done.
+what's dangerous about it, and work it to done — all under one
+address, **http://127.0.0.1:8000/**, served by the platform shell.
 
 ```
 Attack Surface API  ──scan──>  asset inventory
@@ -17,7 +18,7 @@ Vulnerability Mgmt  ──track──>  the findings queue, scored + SLA'd
   a daily brief, pre-CVE precursor watch, rising-EPSS watch, KEV
   due dates, public-PoC flags, ransomware flags, an OWASP/SANS
   risk score, team triage packs, a team chat brief, and a fix
-  watch. Its dashboard is at `/brief`.
+  watch. Its dashboard is at `/hunter/brief` through the shell.
 - **Vulnerability Management** (`apps/vulnerability-management`,
   port 8003) — the hub: the findings queue, asset inventory,
   scoring, SLA rules, scanner imports, enrichment, and ownership
@@ -44,7 +45,7 @@ installer at python.org/downloads).
 
 ```bash
 bash setup.sh   # creates the venvs + installs deps (local only)
-./start.sh      # starts all three apps
+./start.sh      # starts the shell plus all three apps
 ```
 
 `setup.sh` rebuilds any venv that was made with an old Python, so
@@ -53,13 +54,15 @@ it is safe to re-run. The first run takes a few minutes.
 Optional: copy each app's `.env.example` to `.env` and fill it in
 (SMTP for the brief, chat webhook, GitHub token — see each file).
 
-Open http://127.0.0.1:8002/brief — the daily threat brief. The first
+Open **http://127.0.0.1:8000/** — one address for all three tools.
+It opens on the daily threat brief; the sidebar tabs switch between
+Threat Hunter, CVE Lookup, Vuln Queue, and Attack Surface. The first
 load takes ~30 seconds while the caches warm up; after that it is
-instant. Ctrl-C stops all three apps.
+instant. Ctrl-C stops all four services.
 
 Each app also runs on its own: `cd apps/<name>` then
-`uvicorn main:app --port <port>` (8001 / 8002 / 8003). See each
-app's README for its own endpoints and config.
+`uvicorn main:app --port <port>` (8000 shell / 8001 / 8002 / 8003).
+See each app's README for its own endpoints and config.
 
 ## Layout
 
@@ -71,7 +74,9 @@ apps/cve-intel-api/          intel: brief, watchlist, precursors, triage packs
   tests/                     test scripts
 apps/vulnerability-management/  the hub: findings, assets, scoring, SLA
   samples/                   scanner import samples
-start.sh                     start all three apps
+apps/platform-shell/         the front door: one address (port 8000),
+                             proxies pages + APIs to the three apps
+start.sh                     start the shell plus all three apps
 ```
 
 ## Honesty rules

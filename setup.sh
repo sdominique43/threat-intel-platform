@@ -25,7 +25,7 @@ if [ -z "$PY" ]; then
 fi
 echo "Using $PY ($($PY --version))"
 
-for app in attack-surface-api cve-intel-api vulnerability-management; do
+for app in attack-surface-api cve-intel-api vulnerability-management platform-shell; do
   dir="apps/$app"
   venv_py="$dir/.venv/bin/python"
   if [ -x "$venv_py" ]; then

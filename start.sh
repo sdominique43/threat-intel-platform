@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Threat Intel Platform — start all three apps.
-# Usage: ./start.sh  (Ctrl-C stops all three)
-# Ports: attack-surface 8001, cve-intel 8002, vuln-mgmt 8003.
+# Threat Intel Platform — start the shell plus all three apps.
+# Usage: ./start.sh  (Ctrl-C stops all four)
+# Ports: shell 8000 (the front door), attack-surface 8001,
+# cve-intel 8002, vuln-mgmt 8003.
 # Each app uses its own .venv when present, else the uvicorn on PATH.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -20,5 +21,6 @@ trap 'kill $(jobs -p) 2>/dev/null' EXIT INT TERM
 start "attack-surface" "apps/attack-surface-api" 8001
 start "cve-intel" "apps/cve-intel-api" 8002
 start "vuln-mgmt" "apps/vulnerability-management" 8003
-echo "Dashboard: http://127.0.0.1:8002/brief"
+start "platform-shell" "apps/platform-shell" 8000
+echo "Front door: http://127.0.0.1:8000/ (all three tools, one address)"
 wait
