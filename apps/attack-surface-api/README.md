@@ -21,11 +21,11 @@ python3 -m venv /tmp/attack-surface-venv
 /tmp/attack-surface-venv/bin/uvicorn main:app --reload --port 8001
 ```
 
-Open http://127.0.0.1:8001, enter a domain, and hit Scan. Or call the API
-directly:
+Open the shell at http://127.0.0.1:8000/scan/, enter a domain, and
+hit Scan. Or call the API directly (through the shell):
 
 ```bash
-curl -X POST http://127.0.0.1:8001/api/scan \
+curl -X POST http://127.0.0.1:8000/api/scan \
   -H 'Content-Type: application/json' \
   -d '{"domain": "example.com"}'
 ```

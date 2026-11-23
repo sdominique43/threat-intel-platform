@@ -35,6 +35,11 @@ async def forward(base_url: str, path: str, request: Request) -> Response:
         for name, value in request.headers.items()
         if name.lower() not in _HOP_BY_HOP and name.lower() != "host"
     }
+    # Mark the request as coming through the shell. The backends use
+    # this to tell a shell-forwarded page load apart from a browser
+    # opening them directly on their own port — the direct visit gets
+    # redirected to the shell's address instead.
+    headers["x-platform-shell"] = "1"
     body = await request.body() if request.method in ("POST", "PUT", "PATCH", "DELETE") else None
     try:
         async with make_async_client(timeout=180.0) as client:

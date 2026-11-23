@@ -10,17 +10,17 @@ CVE Intel API       ──watch──>  new CVEs matched to your assets
 Vulnerability Mgmt  ──track──>  the findings queue, scored + SLA'd
 ```
 
-- **Attack Surface API** (`apps/attack-surface-api`, port 8001) —
+- **Attack Surface API** (`apps/attack-surface-api`) —
   subdomains, DNS, open ports, HTTP/TLS for a domain you own.
   Feeds the asset inventory through discovery.
-- **CVE Intel API** (`apps/cve-intel-api`, port 8002) — the Threat
+- **CVE Intel API** (`apps/cve-intel-api`) — the Threat
   Hunter: NVD + CISA KEV + FIRST EPSS + GitHub Advisory DB + OSV,
   a daily brief, pre-CVE precursor watch, rising-EPSS watch, KEV
   due dates, public-PoC flags, ransomware flags, an OWASP/SANS
   risk score, team triage packs, a team chat brief, and a fix
   watch. Its dashboard is at `/hunter/brief` through the shell.
-- **Vulnerability Management** (`apps/vulnerability-management`,
-  port 8003) — the hub: the findings queue, asset inventory,
+- **Vulnerability Management** (`apps/vulnerability-management`)
+  — the hub: the findings queue, asset inventory,
   scoring, SLA rules, scanner imports, enrichment, and ownership
   checks. The other two apps feed it; it asks the Threat Hunter
   for scores.
@@ -61,9 +61,11 @@ load takes ~30 seconds while the caches warm up; after that it is
 instant. Ctrl-C stops all four services, or run `bash stop.sh`
 (which also works when the start terminal is already closed).
 
-Each app also runs on its own: `cd apps/<name>` then
-`uvicorn main:app --port <port>` (8000 shell / 8001 / 8002 / 8003).
-See each app's README for its own endpoints and config.
+Each app also runs on its own for development: `cd apps/<name>`
+then `uvicorn main:app`. In normal use, open only
+http://127.0.0.1:8000/ — a browser opening an app on its own port
+is sent to the shell. See each app's README for its own endpoints
+and config.
 
 ## Layout
 
