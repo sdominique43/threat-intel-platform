@@ -5,40 +5,109 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Attack Surface API</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-  .warn { background: #fff3cd; border: 1px solid #e0a800; padding: 0.75rem 1rem; border-radius: 6px; }
-  input { padding: 0.5rem; font-size: 1rem; width: 280px; }
-  button { padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
-  pre { background: #f4f4f4; padding: 1rem; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
-  h2 { margin-top: 1.5rem; }
-  .error { color: #a00; }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0e14; color: #e6e9ef;
+         font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; }
+  a { color: #4ade80; }
+  .shell { display: flex; min-height: 100vh; }
+  .side { width: 220px; flex: 0 0 220px; background: #0e1219;
+          border-right: 1px solid #232a38; padding: 22px 16px;
+          display: flex; flex-direction: column; gap: 24px;
+          position: sticky; top: 0; height: 100vh; }
+  .brand { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+           font-weight: 700; letter-spacing: .12em; font-size: .95rem;
+           display: flex; align-items: center; gap: 9px; }
+  .brand .dot { width: 9px; height: 9px; border-radius: 50%;
+                background: #22c55e; box-shadow: 0 0 8px #22c55e; flex: 0 0 9px; }
+  .side nav { display: flex; flex-direction: column; gap: 4px; }
+  .side nav a { color: #8b94a3; text-decoration: none; padding: 8px 10px;
+                border-radius: 8px; font-size: .95rem; }
+  .side nav a:hover { background: #151a23; color: #e6e9ef; }
+  .side nav a.active { background: #151a23; color: #22c55e;
+                       box-shadow: inset 3px 0 0 #22c55e; }
+  .side-foot { margin-top: auto; color: #5b6472; font-size: .8rem; line-height: 1.6; }
+  .main { flex: 1; min-width: 0; max-width: 1080px; padding: 28px 28px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; letter-spacing: -.01em; }
+  h2 { font-size: 1.1rem; margin: 1.5rem 0 6px; color: #c6cdd8; }
+  p.sub { color: #8b94a3; margin: 0 0 20px; max-width: 760px; }
+  .warn { background: rgba(217, 119, 6, .12); border: 1px solid #92400e;
+          color: #fcd34d; padding: 0.75rem 1rem; border-radius: 10px; }
+  .card { background: #12161f; border: 1px solid #232a38; border-radius: 10px;
+          padding: 16px 18px; margin-top: 16px; overflow-x: auto; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 16px 0; }
+  input { padding: 10px 12px; font-size: 1rem; border: 1px solid #2a3342;
+          border-radius: 8px; background: #12161f; color: inherit; width: 280px; }
+  button { padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 8px;
+           background: #16a34a; color: #fff; cursor: pointer; font-weight: 600; }
+  button:hover { background: #15803d; }
+  pre { background: #0e1219; border: 1px solid #232a38; padding: 1rem;
+        border-radius: 10px; overflow-x: auto; white-space: pre-wrap;
+        word-break: break-word; font-size: .85rem; }
+  .muted { color: #8b94a3; }
+  .error { color: #f87171; }
+  details { margin-top: 10px; }
+  @media (max-width: 900px) {
+    .shell { flex-direction: column; }
+    .side { width: auto; flex: none; height: auto; position: static;
+            flex-direction: row; align-items: center; gap: 16px;
+            padding: 12px 16px; border-right: 0;
+            border-bottom: 1px solid #232a38; }
+    .side nav { flex-direction: row; gap: 4px; }
+    .side-foot { display: none; }
+    .main { padding: 20px 16px 48px; }
+    input { width: 100%; }
+  }
 </style>
 </head>
 <body>
-  <h1>Attack Surface API</h1>
+<div class="shell">
+<aside class="side">
+  <div class="brand"><span class="dot"></span>ATTACK SURFACE</div>
+  <nav>
+    <a href="#scan" class="active">Scan</a>
+    <a href="#results">Results</a>
+  </nav>
+  <div class="side-foot">Sources: crt.sh · DNS · live ports<br>Only scan what you own.</div>
+</aside>
+<main class="main">
+  <h1>Attack Surface</h1>
+  <p class="sub">Subdomains, DNS, open ports, HTTP/TLS for a domain — the outside view of an asset, before the Threat Hunter decides what's dangerous about it.</p>
   <p class="warn"><strong>Only scan domains you own or have explicit permission to test.</strong>
   Port scanning and probing someone else's systems without authorization can be
   illegal and can get your IP blocked. This tool is for your own assets, labs,
   and authorized assessments.</p>
 
-  <form id="scan-form">
+  <form id="scan-form" class="row">
     <input id="domain" type="text" placeholder="example.com" autocomplete="off">
     <button type="submit">Scan</button>
   </form>
-  <p id="status"></p>
+  <p id="status" class="muted"></p>
   <div id="results"></div>
+</main>
+</div>
 
   <script>
     const form = document.getElementById('scan-form');
     const statusEl = document.getElementById('status');
     const resultsEl = document.getElementById('results');
 
+    // Results render as plain text (textContent), never as HTML: server
+    // banners, DNS records, and TLS fields are untrusted input, and a
+    // value containing markup must show as text, not execute.
     function section(title, body) {
       const h = document.createElement('h2');
       h.textContent = title;
       const pre = document.createElement('pre');
       pre.textContent = body;
       resultsEl.append(h, pre);
+    }
+
+    function showError(msg) {
+      const p = document.createElement('p');
+      p.className = 'error';
+      p.textContent = msg;
+      resultsEl.appendChild(p);
     }
 
     form.addEventListener('submit', async (e) => {
@@ -55,7 +124,7 @@
         const data = await resp.json();
         if (!resp.ok) {
           statusEl.textContent = '';
-          resultsEl.innerHTML = '<p class="error">Error: ' + (data.detail || resp.status) + '</p>';
+          showError('Error: ' + (data.detail || resp.status));
           return;
         }
         statusEl.textContent = 'Scanned ' + data.domain + ' at ' + data.scanned_at;
@@ -97,7 +166,7 @@
         resultsEl.appendChild(raw);
       } catch (err) {
         statusEl.textContent = '';
-        resultsEl.innerHTML = '<p class="error">Request failed: ' + err.message + '</p>';
+        showError('Request failed: ' + err.message);
       }
     });
   </script>
