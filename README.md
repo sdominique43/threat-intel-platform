@@ -40,21 +40,18 @@ block with `#` comment lines feeds them to the username prompt.
 Python **3.12 or newer is required** — the pinned FastAPI and
 uvicorn both need Python >= 3.10. If `python3 --version` shows
 3.9, install 3.12 first (`brew install python@3.12`, or the
-installer at python.org/downloads), then use `python3.12` below.
+installer at python.org/downloads).
 
 ```bash
-# One venv + install per app (first time only)
-for app in attack-surface-api cve-intel-api vulnerability-management; do
-  python3 -m venv apps/$app/.venv
-  apps/$app/.venv/bin/pip install -r apps/$app/requirements.txt
-done
-
-# Optional: copy each app's .env.example to .env and fill it in
-# (SMTP for the brief, chat webhook, GitHub token — see each file)
-
-chmod +x start.sh   # git doesn't keep the executable bit
-./start.sh
+bash setup.sh   # creates the venvs + installs deps (local only)
+./start.sh      # starts all three apps
 ```
+
+`setup.sh` rebuilds any venv that was made with an old Python, so
+it is safe to re-run. The first run takes a few minutes.
+
+Optional: copy each app's `.env.example` to `.env` and fill it in
+(SMTP for the brief, chat webhook, GitHub token — see each file).
 
 Open http://127.0.0.1:8002/brief — the daily threat brief. The first
 load takes ~30 seconds while the caches warm up; after that it is
