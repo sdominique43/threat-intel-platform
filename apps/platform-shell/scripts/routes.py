@@ -3,8 +3,8 @@
 API routing is by path prefix, longest match wins (the list is sorted
 by length at import, so /api/assets/matches beats /api/assets):
   hunter (CVE Intel API, 8002): cve, search, kev, watchlist,
-    precursors, packages, epss, assets/matches, blind-spots, brief,
-    fix-watch, health
+    precursors, packages, epss, assets/matches, blind-spots,
+    sla-warnings, brief, fix-watch, health
   vuln (Vulnerability Management, 8003): findings, assets, dashboard,
     report, discovery, ownership, enrichment
   scan (Attack Surface API, 8001): scan
@@ -28,6 +28,7 @@ API_PREFIXES: dict[str, list[str]] = {
         "api/epss",
         "api/assets/matches",
         "api/blind-spots",
+        "api/sla-warnings",
         "api/brief",
         "api/fix-watch",
         "api/health",
