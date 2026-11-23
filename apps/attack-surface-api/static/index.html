@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attack Surface API</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  .warn { background: #fff3cd; border: 1px solid #e0a800; padding: 0.75rem 1rem; border-radius: 6px; }
+  input { padding: 0.5rem; font-size: 1rem; width: 280px; }
+  button { padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
+  pre { background: #f4f4f4; padding: 1rem; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  h2 { margin-top: 1.5rem; }
+  .error { color: #a00; }
+</style>
+</head>
+<body>
+  <h1>Attack Surface API</h1>
+  <p class="warn"><strong>Only scan domains you own or have explicit permission to test.</strong>
+  Port scanning and probing someone else's systems without authorization can be
+  illegal and can get your IP blocked. This tool is for your own assets, labs,
+  and authorized assessments.</p>
+
+  <form id="scan-form">
+    <input id="domain" type="text" placeholder="example.com" autocomplete="off">
+    <button type="submit">Scan</button>
+  </form>
+  <p id="status"></p>
+  <div id="results"></div>
+
+  <script>
+    const form = document.getElementById('scan-form');
+    const statusEl = document.getElementById('status');
+    const resultsEl = document.getElementById('results');
+
+    function section(title, body) {
+      const h = document.createElement('h2');
+      h.textContent = title;
+      const pre = document.createElement('pre');
+      pre.textContent = body;
+      resultsEl.append(h, pre);
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const domain = document.getElementById('domain').value.trim();
+      resultsEl.innerHTML = '';
+      statusEl.textContent = 'Scanning ' + domain + ' …';
+      try {
+        const resp = await fetch('/api/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain })
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          statusEl.textContent = '';
+          resultsEl.innerHTML = '<p class="error">Error: ' + (data.detail || resp.status) + '</p>';
+          return;
+        }
+        statusEl.textContent = 'Scanned ' + data.domain + ' at ' + data.scanned_at;
+        section('Subdomains (' + data.subdomains.count + (data.subdomains.truncated ? ', capped at 100' : '') + ')',
+          data.subdomains.error ? 'Unavailable: ' + data.subdomains.error
+            : (data.subdomains.subdomains.join('\n') || 'None found'));
+        section('DNS',
+          (data.dns.error ? 'Note: ' + data.dns.error + '\n' : '') +
+          ['a', 'aaaa', 'cname', 'mx', 'txt', 'ns']
+            .map(t => t.toUpperCase() + ': ' + (data.dns[t].join(', ') || '—')).join('\n'));
+        section('Open ports (' + data.open_ports.length + ')',
+          data.ports_error ? data.ports_error
+            : (data.open_ports.map(p => p.port + '/tcp ' + p.service + ' on ' + p.ip).join('\n') || 'None of the common ports are open'));
+        section('HTTP',
+          data.http.length
+            ? data.http.map(h => h.url + ' → ' + (h.error || ('HTTP ' + h.status + (h.title ? ' — "' + h.title + '"' : '') + (h.server ? ' — Server: ' + h.server : '')))).join('\n')
+            : 'No HTTP service probed (ports 80/443 not open)');
+        const withHeaders = data.http.filter(h => h.header_checks && h.header_checks.length);
+        if (withHeaders.length) {
+          section('Security headers',
+            withHeaders.map(h => {
+              const counts = { pass: 0, warn: 0, fail: 0 };
+              h.header_checks.forEach(c => counts[c.status]++);
+              const lines = h.header_checks.map(c =>
+                c.status.toUpperCase() + ' ' + c.header + ' — ' + c.detail);
+              return h.url + ' (' + counts.pass + ' pass, ' + counts.warn + ' warn, ' + counts.fail + ' fail)\n' + lines.join('\n');
+            }).join('\n\n'));
+        }
+        section('TLS',
+          data.tls.length
+            ? data.tls.map(t => t.host + ': ' + (t.error || ('expires ' + t.not_after + ', issuer: ' + (t.issuer || 'unknown')))).join('\n')
+            : 'No TLS certificate read (port 443 not open)');
+        if (data.notes.length) section('Notes', data.notes.join('\n'));
+        const raw = document.createElement('details');
+        raw.innerHTML = '<summary>Raw JSON</summary>';
+        const pre = document.createElement('pre');
+        pre.textContent = JSON.stringify(data, null, 2);
+        raw.appendChild(pre);
+        resultsEl.appendChild(raw);
+      } catch (err) {
+        statusEl.textContent = '';
+        resultsEl.innerHTML = '<p class="error">Request failed: ' + err.message + '</p>';
+      }
+    });
+  </script>
+</body>
+</html>

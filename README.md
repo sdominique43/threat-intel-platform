@@ -1,0 +1,72 @@
+# Threat Intel Platform
+
+Three apps that run as one pipeline: find what's exposed, watch
+what's dangerous about it, and work it to done.
+
+```
+Attack Surface API  ──scan──>  asset inventory
+CVE Intel API       ──watch──>  new CVEs matched to your assets
+Vulnerability Mgmt  ──track──>  the findings queue, scored + SLA'd
+```
+
+- **Attack Surface API** (`apps/attack-surface-api`, port 8001) —
+  subdomains, DNS, open ports, HTTP/TLS for a domain you own.
+  Feeds the asset inventory through discovery.
+- **CVE Intel API** (`apps/cve-intel-api`, port 8002) — the Threat
+  Hunter: NVD + CISA KEV + FIRST EPSS + GitHub Advisory DB + OSV,
+  a daily brief, pre-CVE precursor watch, rising-EPSS watch, KEV
+  due dates, public-PoC flags, ransomware flags, an OWASP/SANS
+  risk score, team triage packs, a team chat brief, and a fix
+  watch. Its dashboard is at `/brief`.
+- **Vulnerability Management** (`apps/vulnerability-management`,
+  port 8003) — the hub: the findings queue, asset inventory,
+  scoring, SLA rules, scanner imports, enrichment, and ownership
+  checks. The other two apps feed it; it asks the Threat Hunter
+  for scores.
+
+## Quickstart
+
+```bash
+git clone https://github.com/sdominique43/threat-intel-platform.git
+cd threat-intel-platform
+
+# One venv + install per app (first time only)
+for app in attack-surface-api cve-intel-api vulnerability-management; do
+  python3 -m venv apps/$app/.venv
+  apps/$app/.venv/bin/pip install -r apps/$app/requirements.txt
+done
+
+# Optional: copy each app's .env.example to .env and fill it in
+# (SMTP for the brief, chat webhook, GitHub token — see each file)
+
+./start.sh
+```
+
+Open http://127.0.0.1:8002/brief — the daily threat brief. The first
+load takes ~30 seconds while the caches warm up; after that it is
+instant. Ctrl-C stops all three apps.
+
+Each app also runs on its own: `cd apps/<name>` then
+`uvicorn main:app --port <port>` (8001 / 8002 / 8003). See each
+app's README for its own endpoints and config.
+
+## Layout
+
+```
+apps/attack-surface-api/     scans: subdomains, DNS, ports, HTTP/TLS
+apps/cve-intel-api/          intel: brief, watchlist, precursors, triage packs
+  docs/DEMO.md               the 5-minute run-through (show it to a senior)
+  json/                      watchlist.json, packages.json
+  tests/                     test scripts
+apps/vulnerability-management/  the hub: findings, assets, scoring, SLA
+  samples/                   scanner import samples
+start.sh                     start all three apps
+```
+
+## Honesty rules
+
+Free public sources only, no keys required. A source that cannot
+be reached says so instead of failing silently, and a missing score
+shows as n/a. Real network results need a real network — the
+sandbox distorts some lookups, so first real scans run on your
+own machine.

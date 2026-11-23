@@ -1,0 +1,9 @@
+# Secrets and runtime state — never committed.
+.env
+*.db
+cache/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+audit-archive.jsonl
