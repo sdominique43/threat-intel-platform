@@ -29,7 +29,20 @@ Vulnerability Mgmt  ──track──>  the findings queue, scored + SLA'd
 ```bash
 git clone https://github.com/sdominique43/threat-intel-platform.git
 cd threat-intel-platform
+```
 
+GitHub no longer accepts your account password for cloning — use a
+personal access token as the password (Settings → Developer
+settings → Personal access tokens, classic, `repo` scope), or
+`gh auth login`. And run commands one at a time: pasting a whole
+block with `#` comment lines feeds them to the username prompt.
+
+Python **3.12 or newer is required** — the pinned FastAPI and
+uvicorn both need Python >= 3.10. If `python3 --version` shows
+3.9, install 3.12 first (`brew install python@3.12`, or the
+installer at python.org/downloads), then use `python3.12` below.
+
+```bash
 # One venv + install per app (first time only)
 for app in attack-surface-api cve-intel-api vulnerability-management; do
   python3 -m venv apps/$app/.venv
@@ -39,6 +52,7 @@ done
 # Optional: copy each app's .env.example to .env and fill it in
 # (SMTP for the brief, chat webhook, GitHub token — see each file)
 
+chmod +x start.sh   # git doesn't keep the executable bit
 ./start.sh
 ```
 
