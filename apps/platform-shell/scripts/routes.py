@@ -6,7 +6,7 @@ by length at import, so /api/assets/matches beats /api/assets):
     precursors, packages, epss, assets/matches, blind-spots,
     sla-warnings, brief, fix-watch, health
   vuln (Vulnerability Management, 8003): findings, assets, dashboard,
-    report, discovery, ownership, enrichment
+    report, discovery, ownership, enrichment, engagements, scans
   scan (Attack Surface API, 8001): scan
 
 Page routes live in main.py; page_target() is the same idea for the
@@ -41,6 +41,8 @@ API_PREFIXES: dict[str, list[str]] = {
         "api/discovery",
         "api/ownership",
         "api/enrichment",
+        "api/engagements",
+        "api/scans",
     ],
     "scan": [
         "api/scan",
