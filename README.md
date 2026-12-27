@@ -89,3 +89,21 @@ be reached says so instead of failing silently, and a missing score
 shows as n/a. Real network results need a real network — the
 sandbox distorts some lookups, so first real scans run on your
 own machine.
+
+## Security posture
+
+Local-first: the apps bind 127.0.0.1 and the pipeline assumes a
+trusted machine. The vulnerability-management app has real auth
+(local users, OIDC/Google, bearer API tokens) with per-user tenant
+isolation — required in standalone/hosted mode (`STANDALONE=1`),
+automatic once credentials are configured, and explicitly off
+only with `AUTH_DISABLED=1` for local use. The other apps have no
+user auth; keep them on localhost or behind an authenticating
+reverse proxy. Read `SECURITY.md` and
+`apps/vulnerability-management/DEPLOYMENT.md` before hosting
+anything. Demo and sample data is fictional.
+
+## License
+
+MIT — see `LICENSE`. Provided as-is, without warranty. Only scan
+targets you own or have written authorization to test.

@@ -1,2 +1,29 @@
+# Secrets and runtime state — never committed.
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+cache/
+.venv/
 __pycache__/
 *.pyc
+.DS_Store
+audit-archive.jsonl
+# Key material
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+# Runtime / user data dropped into the tree
+uploads/
+exports/
+backups/
+*.bak
+*.log
